@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiérarchie du Staff — AoT RP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --dark: #0a0a12;
+    --white: #e8eaf0;
+    --grey: #7a8090;
+
+    /* Pôle Modération */
+    --mod: #3a7bd5;
+    --mod-bright: #5a9bf5;
+    --mod-glow: rgba(58,123,213,0.35);
+
+    /* Pôle Animation */
+    --anim: #e67e22;
+    --anim-bright: #f39c12;
+    --anim-glow: rgba(230,126,34,0.35);
+
+    /* Gérant Créa */
+    --crea: #8e44ad;
+    --crea-bright: #a55fd4;
+    --crea-glow: rgba(142,68,173,0.35);
+
+    /* Admin */
+    --admin: #c0392b;
+    --admin-bright: #e74c3c;
+    --admin-glow: rgba(192,57,43,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--white); font-family:'Crimson Text',serif; overflow-x:hidden; }
+
+  #bg-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+
+  /* SCANLINES */
+  body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.05) 2px,rgba(0,0,0,0.05) 4px); pointer-events:none; z-index:9999; }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; width:100%; z-index:100;
+    background:rgba(5,5,8,0.96);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    padding:0.8rem 3rem;
+    display:flex; align-items:center; justify-content:center;
+    gap:1rem;
+  }
+  .nav-logo { font-family:'Cinzel Decorative',cursive; font-size:0.85rem; letter-spacing:3px; color:var(--white); }
+  .nav-dot { width:4px; height:4px; border-radius:50%; background:rgba(255,255,255,0.2); }
+  .by-manatsu {
+    position:fixed; top:0.9rem; left:1.5rem; z-index:200;
+    font-family:'Cinzel Decorative',cursive;
+    font-size:0.95rem; letter-spacing:3px;
+    color:#fff;
+    text-shadow:0 0 18px rgba(255,255,255,0.5), 0 0 40px rgba(150,180,255,0.3);
+    opacity:0; animation:fadeIn 1s 0.5s forwards;
+  }
+  .by-manatsu span {
+    font-family:'Cinzel',serif; font-size:0.52rem;
+    letter-spacing:4px; color:rgba(255,255,255,0.35);
+    display:block; text-transform:uppercase; margin-bottom:0.1rem;
+  }
+
+  /* HERO */
+  #hero {
+    position:relative; min-height:100vh; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:8rem 2rem 5rem;
+  }
+  #hero::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse 70% 50% at 50% 50%, rgba(30,40,80,0.25) 0%, transparent 70%);
+  }
+  .hero-label { font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:7px; color:rgba(255,255,255,0.25); text-transform:uppercase; margin-bottom:1rem; opacity:0; animation:fadeUp 0.8s 0.2s forwards; }
+  .hero-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(2rem,7vw,6rem); font-weight:900; line-height:0.95; color:var(--white); opacity:0; animation:fadeUp 1s 0.5s forwards; }
+  .hero-title span { display:block; font-size:0.55em; color:rgba(255,255,255,0.3); margin-top:0.4em; letter-spacing:6px; }
+  .hero-divider { width:180px; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); margin:2rem auto; opacity:0; animation:fadeIn 1s 1s forwards; }
+  .hero-sub { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:4px; color:rgba(255,255,255,0.25); text-transform:uppercase; opacity:0; animation:fadeUp 1s 1.2s forwards; }
+
+  /* POLE SECTIONS */
+  .section-wrap { position:relative; z-index:2; max-width:1100px; margin:0 auto; padding:4rem 2rem; }
+
+  .pole-header {
+    display:flex; align-items:center; gap:2rem;
+    margin-bottom:3rem; padding-bottom:1.5rem;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    opacity:0; transform:translateY(15px);
+    transition:opacity 0.8s,transform 0.8s;
+  }
+  .pole-header.visible { opacity:1; transform:translateY(0); }
+
+  .pole-icon { font-size:2.5rem; }
+  .pole-label { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:5px; text-transform:uppercase; margin-bottom:0.3rem; opacity:0.5; display:block; }
+  .pole-name { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.3rem,3vw,2rem); }
+  .pole-desc { font-size:0.95rem; color:var(--grey); font-style:italic; margin-top:0.3rem; }
+
+  .pole-mod .pole-name { color:var(--mod-bright); text-shadow:0 0 20px var(--mod-glow); }
+  .pole-anim .pole-name { color:var(--anim-bright); text-shadow:0 0 20px var(--anim-glow); }
+  .pole-crea .pole-name { color:var(--crea-bright); text-shadow:0 0 20px var(--crea-glow); }
+  .pole-admin .pole-name { color:var(--admin-bright); text-shadow:0 0 20px var(--admin-glow); }
+
+  /* CARDS GRID */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.5rem; }
+
+  .role-card {
+    background:rgba(10,10,18,0.8);
+    border:1px solid rgba(255,255,255,0.06);
+    padding:2rem 1.8rem;
+    position:relative; overflow:hidden;
+    opacity:0; transform:translateY(20px);
+    transition:opacity 0.7s, transform 0.7s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .role-card.visible { opacity:1; transform:translateY(0); }
+  .role-card:hover { transform:translateY(-4px) !important; }
+
+  /* top accent line per pole */
+  .role-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+  .pole-mod .role-card::before { background:linear-gradient(90deg,transparent,var(--mod),transparent); }
+  .pole-anim .role-card::before { background:linear-gradient(90deg,transparent,var(--anim),transparent); }
+  .pole-crea .role-card::before { background:linear-gradient(90deg,transparent,var(--crea),transparent); }
+  .pole-admin .role-card::before { background:linear-gradient(90deg,transparent,var(--admin),transparent); }
+
+  .pole-mod .role-card:hover { border-color:rgba(58,123,213,0.3); box-shadow:0 8px 30px rgba(58,123,213,0.1); }
+  .pole-anim .role-card:hover { border-color:rgba(230,126,34,0.3); box-shadow:0 8px 30px rgba(230,126,34,0.1); }
+  .pole-crea .role-card:hover { border-color:rgba(142,68,173,0.3); box-shadow:0 8px 30px rgba(142,68,173,0.1); }
+  .pole-admin .role-card:hover { border-color:rgba(192,57,43,0.3); box-shadow:0 8px 30px rgba(192,57,43,0.1); }
+
+  .role-rank { font-family:'Cinzel',serif; font-size:0.5rem; letter-spacing:4px; text-transform:uppercase; margin-bottom:0.4rem; display:block; opacity:0.4; }
+  .role-title { font-family:'Cinzel',serif; font-size:1.1rem; font-weight:900; margin-bottom:1.2rem; }
+  .pole-mod .role-title { color:var(--mod-bright); }
+  .pole-anim .role-title { color:var(--anim-bright); }
+  .pole-crea .role-title { color:var(--crea-bright); }
+  .pole-admin .role-title { color:var(--admin-bright); }
+
+  .role-sep { width:30px; height:1px; margin-bottom:1.2rem; }
+  .pole-mod .role-sep { background:rgba(58,123,213,0.4); }
+  .pole-anim .role-sep { background:rgba(230,126,34,0.4); }
+  .pole-crea .role-sep { background:rgba(142,68,173,0.4); }
+  .pole-admin .role-sep { background:rgba(192,57,43,0.4); }
+
+  .role-desc { font-size:0.97rem; line-height:1.85; color:#8090a8; margin-bottom:1.5rem; }
+
+  /* PERM TAGS */
+  .perms { display:flex; flex-direction:column; gap:0.5rem; }
+  .perm-group-label { font-family:'Cinzel',serif; font-size:0.5rem; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.2); margin-bottom:0.3rem; display:block; }
+  .perm-tags { display:flex; flex-wrap:wrap; gap:0.4rem; }
+  .perm-tag {
+    padding:0.25rem 0.7rem;
+    font-family:'Cinzel',serif; font-size:0.5rem; letter-spacing:2px;
+    text-transform:uppercase; border-radius:2px;
+  }
+  .perm-tag.discord { background:rgba(88,101,242,0.15); border:1px solid rgba(88,101,242,0.3); color:#8b9cff; }
+  .perm-tag.ig { background:rgba(46,204,113,0.12); border:1px solid rgba(46,204,113,0.25); color:#5dca7e; }
+  .perm-tag.none { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:rgba(255,255,255,0.25); }
+  .perm-tag.full { background:rgba(192,57,43,0.15); border:1px solid rgba(192,57,43,0.3); color:#e74c3c; }
+
+  /* SECTION SEPARATOR */
+  .pole-separator {
+    position:relative; z-index:2;
+    max-width:1100px; margin:0 auto 2rem;
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);
+  }
+
+  /* HIERARCHY PYRAMID */
+  #pyramide {
+    position:relative; z-index:2;
+    max-width:700px; margin:0 auto;
+    padding:4rem 2rem;
+    text-align:center;
+  }
+  .pyramid-title { font-family:'Cinzel Decorative',cursive; font-size:1.4rem; color:var(--white); margin-bottom:3rem; opacity:0; animation:fadeUp 1s 0.2s both; }
+  .pyramid-title span { color:rgba(255,255,255,0.3); font-size:0.6em; display:block; letter-spacing:4px; margin-top:0.3rem; }
+
+  .pyramid { display:flex; flex-direction:column; gap:0.4rem; align-items:center; }
+  .pyr-row {
+    display:flex; align-items:center; justify-content:center;
+    gap:0.5rem; width:100%;
+  }
+  .pyr-item {
+    padding:0.5rem 1.2rem; text-align:center;
+    font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:2px;
+    text-transform:uppercase; border:1px solid;
+    opacity:0; transform:scaleX(0.8);
+    transition:opacity 0.5s, transform 0.5s;
+    white-space:nowrap;
+  }
+  .pyr-item.visible { opacity:1; transform:scaleX(1); }
+  .pyr-item.mod { border-color:rgba(58,123,213,0.3); color:var(--mod-bright); background:rgba(58,123,213,0.06); }
+  .pyr-item.anim { border-color:rgba(230,126,34,0.3); color:var(--anim-bright); background:rgba(230,126,34,0.06); }
+  .pyr-item.crea { border-color:rgba(142,68,173,0.3); color:var(--crea-bright); background:rgba(142,68,173,0.06); }
+  .pyr-item.admin { border-color:rgba(192,57,43,0.4); color:var(--admin-bright); background:rgba(192,57,43,0.08); }
+
+  .pyr-arrow { color:rgba(255,255,255,0.1); font-size:1rem; align-self:center; }
+
+  /* FOOTER */
+  footer { position:relative; z-index:2; text-align:center; padding:3rem 2rem; border-top:1px solid rgba(255,255,255,0.04); }
+  .footer-logo { font-family:'Cinzel Decorative',cursive; font-size:1rem; color:rgba(255,255,255,0.15); }
+  .footer-sub { font-family:'Cinzel',serif; font-size:0.5rem; letter-spacing:4px; color:rgba(255,255,255,0.08); text-transform:uppercase; margin-top:0.4rem; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  @media(max-width:768px){ .cards-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div class="by-manatsu"><span>by</span>Manatsu</div>
+
+<nav>
+  <div class="nav-logo">⚔ AoT Humanity's Kingdom</div>
+  <div class="nav-dot"></div>
+  <div style="font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:3px;color:rgba(255,255,255,0.2);text-transform:uppercase;">Structure du Staff</div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <p class="hero-label">— Humanity's Kingdom · Serveur RP —</p>
+  <h1 class="hero-title">
+    Hiérarchie du Staff
+    <span>Rôles · Missions · Permissions</span>
+  </h1>
+  <div class="hero-divider"></div>
+  <p class="hero-sub">Organisation officielle de l'équipe</p>
+</div>
+
+<!-- ═══════════════ PÔLE MODÉRATION ═══════════════ -->
+<div class="section-wrap pole-mod">
+  <div class="pole-header">
+    <div class="pole-icon">🛡️</div>
+    <div>
+      <span class="pole-label">Pôle</span>
+      <div class="pole-name">Modération</div>
+      <p class="pole-desc">Garants de l'ordre sur Discord et en jeu — ils gèrent les conflits, les tickets et veillent au respect du règlement.</p>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- MODO JUNIOR -->
+    <div class="role-card">
+      <span class="role-rank">Échelon I</span>
+      <h3 class="role-title">Modérateur Junior</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Modérateur Junior est la première étape dans le pôle modération. Il gère les tickets Discord — questions des joueurs, signalements, litiges simples. C'est un poste d'apprentissage : il apprend les procédures, se familiarise avec le règlement et fait ses preuves avant d'évoluer. Il est encadré de près par les modérateurs confirmés et ne prend jamais de décision seul sur les cas sérieux.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Tickets</span>
+          <span class="perm-tag discord">Mute membres</span>
+          <span class="perm-tag discord">Accès staff</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag none">Aucune perm IG</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO -->
+    <div class="role-card">
+      <span class="role-rank">Échelon II</span>
+      <h3 class="role-title">Modérateur</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Modérateur est un membre de l'équipe confirmé. Il gère les tickets Discord de manière autonome — litiges entre joueurs, sanctions pour comportements toxiques, vérifications de règlement. Il peut prononcer des avertissements, des mutes et des bans Discord. Il connaît les procédures sur le bout des doigts et peut encadrer les juniors. Son action reste limitée au Discord : il n'a pas accès aux outils de modération en jeu.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Tickets</span>
+          <span class="perm-tag discord">Mute / Warn</span>
+          <span class="perm-tag discord">Ban Discord</span>
+          <span class="perm-tag discord">Gestion membres</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag none">Aucune perm IG</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO SENIOR -->
+    <div class="role-card">
+      <span class="role-rank">Échelon III</span>
+      <h3 class="role-title">Modérateur Sénior</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Modérateur Sénior est un modérateur expérimenté qui a prouvé sa valeur. Il gère aussi bien les tickets Discord que les tickets In-Game — problèmes de jeu, conflits RP, abus de mécaniques, bug reports. C'est la référence technique et procédurale du pôle : les juniors et modérateurs lui soumettent les cas complexes. Il peut former les nouveaux arrivants et participe aux décisions importantes du pôle.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Tickets</span>
+          <span class="perm-tag discord">Mute / Warn / Ban</span>
+          <span class="perm-tag discord">Gestion membres</span>
+          <span class="perm-tag discord">Formation junior</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag ig">Tickets IG</span>
+          <span class="perm-tag ig">Gestion joueurs</span>
+          <span class="perm-tag ig">Sanctions IG</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GÉRANT STAFF -->
+    <div class="role-card">
+      <span class="role-rank">Échelon IV</span>
+      <h3 class="role-title">Gérant Staff</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Gérant Staff est la tête du pôle modération. Il supervise toute l'équipe de modération, gère les recrutements, les promotions et les sanctions internes. Il traite les cas les plus sensibles — les appels de ban, les conflits entre membres du staff, les situations exceptionnelles. Il est le lien direct entre le pôle modération et les administrateurs. Il a accès à l'ensemble des outils Discord et In-Game du pôle.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Toutes perms modo</span>
+          <span class="perm-tag discord">Gestion staff</span>
+          <span class="perm-tag discord">Recrutement</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag ig">Tickets IG</span>
+          <span class="perm-tag ig">Gestion joueurs</span>
+          <span class="perm-tag ig">Sanctions IG</span>
+          <span class="perm-tag ig">Supervision pôle</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="pole-separator"></div>
+
+<!-- ═══════════════ PÔLE ANIMATION ═══════════════ -->
+<div class="section-wrap pole-anim">
+  <div class="pole-header">
+    <div class="pole-icon">🎭</div>
+    <div>
+      <span class="pole-label">Pôle</span>
+      <div class="pole-name">Animation</div>
+      <p class="pole-desc">Ils font vivre le RP — events, scénarios, arcs narratifs. Le moteur créatif du serveur.</p>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- ANIMATEUR -->
+    <div class="role-card">
+      <span class="role-rank">Animation · Rang I</span>
+      <h3 class="role-title">Animateur</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">L'Animateur est le créateur d'expériences RP du serveur. Il conçoit et anime des events — batailles, enquêtes, rencontres scénarisées — et s'assure que les joueurs passent un bon moment. Il a accès aux outils In-Game nécessaires pour spawner des entités, déclencher des événements et gérer le déroulement de ses events. Chaque animateur travaille en coordination avec le gérant animation pour planifier ses interventions.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Annonces events</span>
+          <span class="perm-tag discord">Canaux animation</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag ig">Outils d'event</span>
+          <span class="perm-tag ig">Spawn entités</span>
+          <span class="perm-tag ig">Gestion scènes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GÉRANT ANIMATION -->
+    <div class="role-card">
+      <span class="role-rank">Animation · Rang II</span>
+      <h3 class="role-title">Gérant Animateur</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Gérant Animateur supervise l'ensemble du pôle animation. Il planifie le calendrier des events, coordonne les animateurs entre eux et veille à la qualité et à la cohérence des scénarios avec le lore du serveur. Il gère les recrutements dans son pôle, encadre les nouveaux animateurs et remonte les besoins à l'administration. Il dispose des mêmes permissions In-Game que ses animateurs, plus les outils de supervision.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Gestion pôle</span>
+          <span class="perm-tag discord">Annonces events</span>
+          <span class="perm-tag discord">Recrutement</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag ig">Outils d'event</span>
+          <span class="perm-tag ig">Spawn entités</span>
+          <span class="perm-tag ig">Supervision pôle</span>
+          <span class="perm-tag ig">Accès étendu</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="pole-separator"></div>
+
+<!-- ═══════════════ GÉRANT CRÉA ═══════════════ -->
+<div class="section-wrap pole-crea">
+  <div class="pole-header">
+    <div class="pole-icon">📜</div>
+    <div>
+      <span class="pole-label">Pôle</span>
+      <div class="pole-name">Gérant Créa — Lore</div>
+      <p class="pole-desc">Architecte de l'univers du serveur. Il construit et maintient la cohérence du lore de Humanity's Kingdom.</p>
+    </div>
+  </div>
+
+  <div class="cards-grid" style="grid-template-columns:1fr;">
+
+    <div class="role-card" style="max-width:700px;">
+      <span class="role-rank">Pôle Créatif</span>
+      <h3 class="role-title">Gérant Créa — Lore</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">Le Gérant Créa est le gardien de l'univers narratif du serveur. C'est lui qui écrit, développe et maintient le lore officiel de Humanity's Kingdom — l'histoire du monde, les factions, les événements passés, la géographie. Il travaille en étroite collaboration avec les animateurs pour s'assurer que les events sont cohérents avec le lore établi. Il valide également les backstories des personnages joueurs quand celles-ci touchent à des éléments sensibles du lore. Son travail est fondamental : sans lui, le serveur n'a pas d'identité narrative.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag discord">Canaux lore</span>
+          <span class="perm-tag discord">Publications officielles</span>
+          <span class="perm-tag discord">Coordination créa</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag ig">Accès lore IG</span>
+          <span class="perm-tag ig">Éléments narratifs</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Note</span>
+        <div class="perm-tags">
+          <span class="perm-tag none">Perms à confirmer selon configuration admin</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="pole-separator"></div>
+
+<!-- ═══════════════ ADMINISTRATEUR ═══════════════ -->
+<div class="section-wrap pole-admin">
+  <div class="pole-header">
+    <div class="pole-icon">⚔️</div>
+    <div>
+      <span class="pole-label">Sommet de la hiérarchie</span>
+      <div class="pole-name">Administration</div>
+      <p class="pole-desc">L'autorité suprême du serveur. Supervise l'ensemble des pôles et prend les décisions finales.</p>
+    </div>
+  </div>
+
+  <div class="cards-grid" style="grid-template-columns:1fr;">
+
+    <div class="role-card" style="max-width:700px;">
+      <span class="role-rank">Rang Suprême</span>
+      <h3 class="role-title">Administrateur</h3>
+      <div class="role-sep"></div>
+      <p class="role-desc">L'Administrateur est au sommet de la hiérarchie du serveur. Son rôle couvre tout ce que fait un modérateur, mais avec des permissions bien plus étendues — tant sur Discord qu'en jeu. Il supervise l'ensemble des pôles, arbitre les conflits internes au staff, valide les décisions importantes et gère la structure globale du serveur. Il a accès à tous les outils de gestion Discord — configuration des rôles, des salons, des bots — et dispose des permissions les plus hautes In-Game. C'est lui qui a le dernier mot sur les bans définitifs, les changements de règlement et l'évolution de la structure du staff.</p>
+      <div class="perms">
+        <span class="perm-group-label">Permissions Discord</span>
+        <div class="perm-tags">
+          <span class="perm-tag full">Toutes permissions</span>
+          <span class="perm-tag discord">Config serveur</span>
+          <span class="perm-tag discord">Gestion rôles</span>
+          <span class="perm-tag discord">Bans définitifs</span>
+          <span class="perm-tag discord">Gestion bots</span>
+        </div>
+        <span class="perm-group-label" style="margin-top:0.6rem">Permissions In-Game</span>
+        <div class="perm-tags">
+          <span class="perm-tag full">Toutes permissions IG</span>
+          <span class="perm-tag ig">Gestion serveur</span>
+          <span class="perm-tag ig">Accès admin IG</span>
+          <span class="perm-tag ig">Supervision totale</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="pole-separator"></div>
+
+<!-- PYRAMIDE -->
+<div id="pyramide">
+  <h2 class="pyramid-title">Vue d'ensemble <span>Ordre hiérarchique</span></h2>
+  <div class="pyramid">
+
+    <div class="pyr-row"><div class="pyr-item admin">⚔ Administrateur</div></div>
+    <div class="pyr-row" style="font-size:0.7rem;color:rgba(255,255,255,0.1);justify-content:center;">▼</div>
+    <div class="pyr-row" style="gap:1rem;flex-wrap:wrap;justify-content:center;">
+      <div class="pyr-item mod">🛡 Gérant Staff</div>
+      <div class="pyr-item anim">🎭 Gérant Animateur</div>
+      <div class="pyr-item crea">📜 Gérant Créa</div>
+    </div>
+    <div class="pyr-row" style="font-size:0.7rem;color:rgba(255,255,255,0.1);justify-content:center;">▼</div>
+    <div class="pyr-row" style="gap:1rem;flex-wrap:wrap;justify-content:center;">
+      <div class="pyr-item mod">🛡 Modérateur Sénior</div>
+      <div class="pyr-item anim">🎭 Animateur</div>
+    </div>
+    <div class="pyr-row" style="font-size:0.7rem;color:rgba(255,255,255,0.1);justify-content:center;">▼</div>
+    <div class="pyr-row" style="gap:1rem;flex-wrap:wrap;justify-content:center;">
+      <div class="pyr-item mod">🛡 Modérateur</div>
+    </div>
+    <div class="pyr-row" style="font-size:0.7rem;color:rgba(255,255,255,0.1);justify-content:center;">▼</div>
+    <div class="pyr-row"><div class="pyr-item mod">🛡 Modérateur Junior</div></div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">⚔ AoT Humanity's Kingdom</div>
+  <p class="footer-sub">Structure officielle du staff · Serveur RP</p>
+</footer>
+
+<script>
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+function rand(a,b){ return Math.random()*(b-a)+a; }
+
+class Particle {
+  constructor(){ this.reset(true); }
+  reset(init){
+    this.x=rand(0,W); this.y=init?rand(0,H):H+5;
+    this.size=rand(0.3,1.2);
+    this.speedY=rand(-0.35,-0.08); this.speedX=rand(-0.15,0.15);
+    this.opacity=rand(0.04,0.18); this.life=rand(0.5,1);
+    this.decay=rand(0.0004,0.0018);
+    this.hue=rand(210,240);
+  }
+  update(){
+    this.x+=this.speedX+Math.sin(this.y*0.009)*0.08;
+    this.y+=this.speedY; this.life-=this.decay;
+    if(this.y<-5||this.life<=0) this.reset(false);
+  }
+  draw(){
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fillStyle=`hsla(${this.hue},50%,70%,${this.opacity*this.life})`; ctx.fill();
+  }
+}
+const particles = Array.from({length:140},()=>new Particle());
+function animate(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animate); }
+animate();
+
+// SCROLL REVEAL
+const revealEls = document.querySelectorAll('.role-card, .pole-header, .pyr-item');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>e.target.classList.add('visible'), e.target.classList.contains('pyr-item') ? 0 : 80);
+    }
+  });
+},{threshold:0.06});
+revealEls.forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
